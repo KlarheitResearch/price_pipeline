@@ -78,6 +78,8 @@ def first_env(*names: str) -> Optional[str]:
 ASTRA_TRANSIENT_STRONG_PATTERNS = (
     "unable to connect to the metadata service",
     "cassandra.driverexception",
+    "cassandra.unavailable",
+    "router exhausted query plan and there are no more hosts available to try",
     "nohostavailable",
     "datastax/cloud",
     "astra_connect",
@@ -347,9 +349,10 @@ def run_command_with_retry(command: Sequence[str], script_id: str) -> tuple[int,
             bufsize=1,
         )
         assert proc.stdout is not None
-        for line in proc.stdout:
-            print(line, end="")
-            tail.append(line)
+        with proc.stdout:
+            for line in proc.stdout:
+                print(line, end="")
+                tail.append(line)
         return_code = proc.wait()
         elapsed = int(time.time() - attempt_started)
         final_tail = "".join(tail)
