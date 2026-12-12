@@ -1,3 +1,4 @@
+# Refresh FX rates on weekdays.
 name: fx-daily
 
 on:
